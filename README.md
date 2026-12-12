@@ -56,14 +56,15 @@ L'agent Wazuh a ensuite été configuré (configs/ossec-sysmon-snippet.xml) pour
 ✅ Validation & Premières alertes observées
 1. Enrôlement de l'agent Windows 11
 L'agent PC-Windows11 est enregistré auprès du manager local et remonte son statut actif en temps réel dans la console Wazuh :
-<img width="1365" height="767" alt="01-wazuh-agent-active" src="https://github.com/user-attachments/assets/48208567-a1ba-4c68-ae7e-f55dacb766b9" />
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/f4fc1739-0b27-443f-a292-181c13ce58e6" />
 
 
 
 2. Ingestion des événements Sysmon & Premier Triage (Faux Positif)
 La télémétrie Sysmon remonte dans le module Threat Hunting avec enrichissement automatique MITRE ATT&CK :
 
-<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/1e6a3ad4-eeb8-4c09-b324-40b03fa0c255" />
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/c834a2c4-e86a-460d-b87f-0f9cbac51754" />
+
 
 
 Observation notable lors du déploiement : L'extraction de l'archive d'installation de Sysmon dans un répertoire temporaire a immédiatement déclenché une alerte native critique de niveau 15 (Rule ID 92213 — Executable file dropped in folder commonly used by malware).
