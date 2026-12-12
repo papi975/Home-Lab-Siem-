@@ -1,1 +1,76 @@
-# Home-Lab-Siem-
+# 🛡️ Home-Lab SIEM : Déploiement Wazuh & Télémétrie Sysmon
+
+## 🎯 Objectif du projet
+Ce projet consiste à déployer, configurer et administrer un **Mini-SOC opérationnel** en local afin de centraliser et d'analyser la télémétrie d'un poste de travail Windows 11. L'objectif est de maîtriser l'architecture d'ingestion d'un SIEM/EDR open-source (**Wazuh**) couplé à une visibilité système granulaire (**Sysmon**), préalable indispensable à l'ingénierie de détection (création de règles Sigma/Wazuh et filtrage des faux positifs).
+
+---
+
+## 🏗️ Architecture & Flux de logs
+
+L'environnement repose sur une architecture conteneurisée isolée sous WSL2 communiquant avec l'agent déployé sur le système hôte :
+
+```text
++-------------------------------------------------------+
+|              Hôte Windows 11 (Endpoint)               |
+|                                                       |
+|  [ Journaux Windows ] + [ Sysmon (SwiftOnSecurity) ]  |
+|                          |                            |
+|                          v                            |
+|               [ Agent Wazuh v4.9.2 ]                  |
++--------------------------+----------------------------+
+                           | TCP/1514 & 1515 (Chiffré)
+                           v
++-------------------------------------------------------+
+|         Docker Desktop / WSL2 (Single-Node)           |
+|                                                       |
+|  [ Wazuh Manager ] ---> [ Wazuh Indexer (OpenSearch) ]|
+|                                  |                    |
+|                                  v                    |
+|                         [ Wazuh Dashboard ]           |
+|                         (https://localhost)           |
++-------------------------------------------------------+
+
+
+Stack technique déployée
+SIEM / EDR : Wazuh v4.9.2 (Manager, Indexer OpenSearch, Dashboard) déployé via Docker Compose.
+
+Endpoint surveillé : Poste de travail Windows 11 (PC-Windows11).
+
+Télémétrie avancée : Microsoft Sysinternals Sysmon configuré avec le profil communautaire SwiftOnSecurity.
+
+⚙️ Dimensionnement & Optimisation des ressources
+L'exécution d'une stack OpenSearch/Wazuh sur un poste de travail doté de 16 Go de RAM nécessite un cadrage strict des ressources allouées à l'hyperviseur WSL2 et au noyau Linux afin d'éviter toute saturation mémoire (OutOfMemoryError) :
+
+Plafonnement de la mémoire WSL2 (configs/.wslconfig) :
+Allocation dédiée de 6 Go de RAM et 4 vCPU pour les conteneurs Docker, préservant 10 Go de mémoire fluide pour le système hôte Windows 11
+
+Ajustement du noyau Linux pour OpenSearch :
+Augmentation de la limite de zones de mémoire virtuelle mappées dans la distribution docker-desktop : sysctl -w vm.max_map_count=262144
+
+🔍 Configuration de la télémétrie (Sysmon + Wazuh)
+Les journaux Windows natifs (Security, System, Application) étant insuffisants pour détecter finement les techniques post-exploitation (exécution en mémoire, création de processus enfants, injections), Sysmon a été installé avec la configuration filtrée SwiftOnSecurity pour éliminer le bruit système légitime.
+
+L'agent Wazuh a ensuite été configuré (configs/ossec-sysmon-snippet.xml) pour collecter le canal Microsoft-Windows-Sysmon/Operational au format eventchannel
+
+
+✅ Validation & Premières alertes observées
+1. Enrôlement de l'agent Windows 11
+L'agent PC-Windows11 est enregistré auprès du manager local et remonte son statut actif en temps réel dans la console Wazuh :
+<img width="1365" height="767" alt="01-wazuh-agent-active" src="https://github.com/user-attachments/assets/48208567-a1ba-4c68-ae7e-f55dacb766b9" />
+
+
+
+2. Ingestion des événements Sysmon & Premier Triage (Faux Positif)
+La télémétrie Sysmon remonte dans le module Threat Hunting avec enrichissement automatique MITRE ATT&CK :
+
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/1e6a3ad4-eeb8-4c09-b324-40b03fa0c255" />
+
+
+Observation notable lors du déploiement : L'extraction de l'archive d'installation de Sysmon dans un répertoire temporaire a immédiatement déclenché une alerte native critique de niveau 15 (Rule ID 92213 — Executable file dropped in folder commonly used by malware).
+
+Analyse SOC : Il s'agit d'un faux positif légitime lié à l'action d'administration effectuée sur le poste. Ce comportement illustre l'importance de la phase de tuning (création d'exceptions ciblées sur les chemins ou hashs d'administration légitimes) avant mise en production.
+
+📂 Structure du dossier
+configs/.wslconfig : Configuration d'allocation mémoire et CPU de WSL2.
+
+configs/ossec-sysmon-snippet.xml : Bloc d'ingestion du canal Sysmon dans l'agent Wazuh.
