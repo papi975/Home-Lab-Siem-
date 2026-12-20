@@ -61,7 +61,21 @@ Objectif : visualiser les événements d'authentification et de gestion de compt
 | Linux failed SSH authentication | Échecs de connexion SSH | sshd | À faire (agent Linux non déployé) |
 
 
-Détail de la méthode : voir `notes/dashboards.md`.
+Détail de la méthode : voir dashboards.md.
+
+## File Integrity Monitoring (Linux)
+
+Objectif : détecter la création, la modification et la suppression de fichiers dans un répertoire surveillé.
+
+Environnement : agent Wazuh sur Ubuntu (ThinkPad), connexion d'administration en SSH depuis le poste principal.
+
+Configuration : répertoire `/opt/company-data` surveillé via `syscheck` dans l'`ossec.conf` de l'agent mode realtime utilise.
+
+Test : création, modification puis suppression de `/opt/company-data/test.txt`.
+
+Résultat : trois événements distincts remontés dans Wazuh (ajout, modification, suppression), avec chemin, empreintes avant/après et règle associée. 
+Detail de la methode : voir detection-guest.md
+
 ## 🏗️ Architecture & Flux de logs
 
 L'environnement repose sur une architecture conteneurisée isolée sous WSL2 communiquant avec l'agent déployé sur le système hôte :
