@@ -50,7 +50,18 @@ configs/ossec-sysmon-snippet.xml : Bloc d'ingestion du canal Sysmon dans l'agent
 
 
 ---
+## Dashboards SOC (Wazuh)
 
+Objectif : visualiser les événements d'authentification et de gestion de comptes Windows pour repérer rapidement une activité anormale, puis pivoter vers les logs bruts pour investiguer.
+
+| Dashboard | Ce qu'il détecte | Event IDs | Statut |
+|---|---|---|---|
+| Failed Windows logon | Échecs d'authentification (brute force, password spraying) | 4625 | Fait |
+| Windows account changes over time | Création, suppression de comptes, ajout à un groupe privilégié | 4720, 4726, 4732 | Fait |
+| Linux failed SSH authentication | Échecs de connexion SSH | sshd | À faire (agent Linux non déployé) |
+
+
+Détail de la méthode : voir `notes/dashboards.md`.
 ## 🏗️ Architecture & Flux de logs
 
 L'environnement repose sur une architecture conteneurisée isolée sous WSL2 communiquant avec l'agent déployé sur le système hôte :
