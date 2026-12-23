@@ -29,7 +29,7 @@
 
 **Visualisation** : histogramme par date, réparti par `data.win.system.eventID`.
 
-**Génération de l'activité de test** : [créer un compte local de test, l'ajouter au groupe Administrateurs, puis le supprimer].
+**Génération de l'activité de test** : créer un compte local de test, l'ajouter au groupe Administrateurs, puis le supprimer.
 
 **Lecture / interprétation**
 
