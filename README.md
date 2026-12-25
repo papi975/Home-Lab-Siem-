@@ -14,7 +14,7 @@ Inspiré du **Wazuh SOC Analyst Challenge** de MyDFIR, le projet a été adapté
 | Triage Sysmon | Alerte native 92213 (niveau 15) expliquée par l’extraction de Sysmon | [Analyse de l’alerte](docs/architecture-collecte.md#triage-de-lalerte-92213) |
 | Authentification Windows | Échecs 4625 visualisés dans Wazuh | [Dashboards](docs/dashboards.md) |
 | Gestion des comptes Windows | Création, modification de groupe et suppression observées | [Dashboards](docs/dashboards.md) |
-| Intégrité de fichiers Linux | Création, modification et suppression détectées en temps réel | [FIM Linux](docs/fim-linux.md) |
+| Intégrité de fichiers Linux | Modification (550) et suppression (553) confirmées en temps réel | [FIM Linux](docs/fim-linux.md) |
 | Activation du compte Invité | Règle 100100, test positif et négatif | [Détection Windows](docs/detection-guest.md) |
 | Échecs SSH répétés | Règle 100101, seuil atteint au troisième échec selon le test | [Détection SSH](docs/detection-ssh.md) |
 | Active Response | Blocage observé après ~2 s ; levée après ~10 min ; limite NAT identifiée | [Analyse de la réponse](docs/active-response.md) |
@@ -66,7 +66,8 @@ Le cas Active Response met en évidence une limite importante : derrière le NAT
 Les deux règles XML ont été retranscrites à partir des captures originales. Le [snippet Sysmon](configs/wazuh/agent/sysmon-eventchannel.xml) et le [dimensionnement WSL](configs/wsl/.wslconfig) sont les configurations initialement publiées. Les résultats décrivent les tests réalisés dans le laboratoire ; ils ne constituent pas une nouvelle campagne de tests.
 
 À compléter :
-- [ ] Exporter les configurations FIM et Active Response utilisées.
+- [x] Publier le [fragment FIM réellement utilisé](configs/wazuh/agent/fim-linux.xml).
+- [ ] Exporter la configuration Active Response utilisée.
 - [ ] Exporter les dashboards et des événements d'exemple anonymisés.
 - [ ] Tester le non-déclenchement de la corrélation SSH sous le seuil et avec des IP distinctes.
 - [ ] Vérifier et documenter une exception ciblée pour l’alerte 92213.

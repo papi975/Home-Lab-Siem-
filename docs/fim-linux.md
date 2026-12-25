@@ -4,11 +4,24 @@
 
 Le répertoire `/opt/company-data` a été configuré pour une surveillance temps réel via `syscheck`.
 
+## Configuration de l'agent Linux
+
+[Extrait XML de la configuration réelle](../configs/wazuh/agent/fim-linux.xml), relevé dans `/var/ossec/etc/ossec.conf`. Il ne s'agit pas d'un fichier de configuration complet ; intégrer les paramètres uniquement dans le bloc `<syscheck>` existant.
+
+| Paramètre | Valeur | Rôle |
+|---|---|---|
+| `disabled` | `no` | Active la surveillance d'intégrité |
+| `frequency` | `43200` | Analyse périodique toutes les 12 heures |
+| `directories` | `/opt/company-data` avec `realtime="yes"` | Surveillance des changements en temps réel sur ce répertoire |
+| `scan_on_start` | `yes` | Lance une analyse au démarrage de l'agent |
+
+La portion fournie contient aussi les répertoires standards `/etc,/usr/bin,/usr/sbin` ; ils ne font pas partie du scénario étudié et ne sont pas repris dans l'extrait ciblé.
+
 ## Test effectué
 
 | Action sur `test.txt` | Règle native Wazuh | Niveau | Horodatage affiché le 20 déc. 2026 | État de la preuve |
 |---|---|---:|---|---|
-| Création | À confirmer | — | — | Décrite dans le test initial ; capture à compléter |
+| Création | À confirmer | — | — | Décrite dans le test initial ; preuve visuelle non disponible |
 | Modification | 550 | 7 | 14:39:17.512 | Confirmée |
 | Suppression | 553 | 7 | 14:42:04.624 | Confirmée |
 
@@ -30,6 +43,6 @@ Captures originales recadrées et identifiants locaux occultés avec des rectang
 
 ## Interprétation et limites
 
-Un changement de fichier peut être normal. Le triage doit examiner le chemin, le type d'événement, les métadonnées et le contexte des modifications autorisées disponibles. Le test montre la remontée des trois types de changement, pas la détection systématique d'une activité malveillante.
+Un changement de fichier peut être normal. Le triage doit examiner le chemin, le type d'événement, les métadonnées et le contexte des modifications autorisées disponibles. Les captures confirment la remontée de la modification et de la suppression, pas la détection systématique d'une activité malveillante.
 
-À compléter : publier la preuve de création et le fragment exact de configuration FIM, puis tester le comportement hors du périmètre surveillé.
+À compléter : tester le comportement hors du périmètre surveillé.
