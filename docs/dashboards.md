@@ -1,5 +1,11 @@
 # Dashboards Windows
 
+## Vue d'ensemble — Basic SOC overview
+
+![Dashboard Wazuh avec compteur de trois échecs Windows et série temporelle des changements de comptes](evidence/basic-soc-overview.png)
+
+*Capture du 25 décembre 2026 : période du 18 décembre 2026 à 23h30 jusqu'au moment de la capture (heure affichée par le Dashboard). Le compteur affiche trois événements 4625 remontés et la série temporelle regroupe les événements 4720, 4726, 4732 et 4733 par intervalles de trois heures. La capture originale a seulement été recadrée.*
+
 ## 1. Échecs de connexion
 
 **Question SOC :** des échecs de connexion inhabituels se produisent-ils, et sur quels comptes ?
@@ -11,7 +17,7 @@
 
 **Test effectué :** plusieurs saisies de mot de passe incorrectes sur un compte personnel de laboratoire.
 
-**Résultat consigné :** trois échecs le 20 décembre 2026 ; horodatage relevé : `2026-12-20T11:12:19.869Z`.
+**Résultat consigné :** trois événements 4625 sur la période sélectionnée. L'horodatage `2026-12-20T11:12:19.869Z` relevé lors du test initial correspond à l'heure de la requête Inspect, et non à l'heure de chaque échec.
 
 **Analyse :** contrôler l'adresse source quand disponible, rechercher un succès 4624 après les échecs, comparer aux habitudes de l'utilisateur. Un succès après des échecs mérite investigation, mais ne prouve pas une compromission. Un échec isolé peut être légitime.
 
@@ -21,7 +27,7 @@
 
 **Question SOC :** quels comptes locaux sont créés, supprimés ou ajoutés/retirés de groupes ?
 
-Source : journal Windows Security ; histogramme temporel par ID d'événement. Les événements observés sont :
+Source : journal Windows Security ; série temporelle par ID d'événement. Les événements observés sont :
 
 | Événement | Signification | Champ à interpréter |
 |---|---|---|
@@ -30,7 +36,7 @@ Source : journal Windows Security ; histogramme temporel par ID d'événement. L
 | 4732 | Ajout d'un membre à un groupe local de sécurité | `targetUserName` : groupe |
 | 4733 | Retrait d'un membre d'un groupe local de sécurité | `targetUserName` : groupe |
 
-Le filtre initial portait sur 4720, 4726 et 4732 ; le test a aussi observé 4733. Inclure 4733 dans un export futur si ce dashboard doit couvrir les retraits.
+Le dashboard actuel visualise les quatre ID d'événement, dont 4733 pour les retraits de groupe.
 
 **Test effectué :** création d'un compte de test, ajout au groupe Administrateurs, retrait puis suppression avec les commandes de gestion de comptes Windows.
 
