@@ -18,11 +18,23 @@ Heures affichées dans Wazuh lors de l'expérience ; les délais sont calculés 
 
 | Événement | Heure | Délai |
 |---|---|---|
-| 100101 — Corrélation | 23:32:06 | Départ |
-| 651 — Blocage | 23:32:08 | ~2 s après la corrélation |
-| 652 — Déblocage | 23:42:08 | ~10 min après le blocage |
+| 100101 — Corrélation | 23:32:06.937 | Départ |
+| 651 — Blocage | 23:32:08.945 | ~2 s après la corrélation |
+| 652 — Déblocage | 23:42:08.265 | ~10 min après le blocage |
 
 La même valeur de `data.srcip` a été observée sur les alertes 100101 et 651. L'adresse locale et les identifiants personnels ne sont pas repris ici.
+
+### Preuves de blocage et de levée du blocage
+
+![Wazuh 651 — blocage par firewall-drop Active Response](evidence/active-response-blocked-651.png)
+
+*Capture 1 — événement 651 à 23:32:08.945, environ 2 secondes après la [corrélation SSH](detection-ssh.md).*
+
+![Wazuh 652 — levée du blocage par firewall-drop Active Response](evidence/active-response-unblocked-652.png)
+
+*Capture 2 — événement 652 à 23:42:08.265, environ 10 minutes après le blocage.*
+
+Les deux captures originales ont été recadrées pour exclure les données locales identifiantes et le journal brut. Les valeurs techniques visibles n'ont pas été modifiées.
 
 ## Conclusion
 
