@@ -1,0 +1,48 @@
+# Dashboards Windows
+
+## 1. Échecs de connexion
+
+**Question SOC :** des échecs de connexion inhabituels se produisent-ils, et sur quels comptes ?
+
+- Source : événements du journal Windows Security dans `wazuh-alerts-*`.
+- Filtre : `data.win.system.eventID: 4625`.
+- Champs : `data.win.eventdata.targetUserName` (compte), `data.win.eventdata.logonType` (type de connexion), `data.win.eventdata.subStatus` (motif).
+- Les sous-statuts `0xC0000064` et `0xC000006A` distinguent respectivement un compte inexistant et un mot de passe incorrect.
+
+**Test effectué :** plusieurs saisies de mot de passe incorrectes sur un compte personnel de laboratoire.
+
+**Résultat consigné :** trois échecs le 20 décembre 2026 ; horodatage relevé : `2026-12-20T11:12:19.869Z`.
+
+**Analyse :** contrôler l'adresse source quand disponible, rechercher un succès 4624 après les échecs, comparer aux habitudes de l'utilisateur. Un succès après des échecs mérite investigation, mais ne prouve pas une compromission. Un échec isolé peut être légitime.
+
+**Limite :** cette visualisation n'est pas une alerte corrélée ; seuil et fenêtre temporelle restent à définir et valider.
+
+## 2. Changements de comptes
+
+**Question SOC :** quels comptes locaux sont créés, supprimés ou ajoutés/retirés de groupes ?
+
+Source : journal Windows Security ; histogramme temporel par ID d'événement. Les événements observés sont :
+
+| Événement | Signification | Champ à interpréter |
+|---|---|---|
+| 4720 | Création de compte | `targetUserName` : compte |
+| 4726 | Suppression de compte | `targetUserName` : compte |
+| 4732 | Ajout d'un membre à un groupe local de sécurité | `targetUserName` : groupe |
+| 4733 | Retrait d'un membre d'un groupe local de sécurité | `targetUserName` : groupe |
+
+Le filtre initial portait sur 4720, 4726 et 4732 ; le test a aussi observé 4733. Inclure 4733 dans un export futur si ce dashboard doit couvrir les retraits.
+
+**Test effectué :** création d'un compte de test, ajout au groupe Administrateurs, retrait puis suppression avec les commandes de gestion de comptes Windows.
+
+**Résultat :** les quatre événements ont été observés dans l'Observateur d'événements et Wazuh. Les sous-catégories d'audit « User Account Management » et « Security Group Management » ont dû être activées avec `auditpol`.
+
+### Points d'analyse
+
+- `subjectUserName` désigne le compte à l'origine de l'opération.
+- Le compte concerné n'est pas toujours `targetUserName` ; pour un changement de groupe, vérifier également les champs du membre.
+- Cibler le groupe Administrateurs par son SID bien connu `S-1-5-32-544`, et non tous les événements 4732 ; une création normale peut entraîner un ajout au groupe Utilisateurs.
+- Le RID identifie un compte dans son domaine local ; sa valeur ne permet pas de déduire ses privilèges.
+
+**Hypothèse d'investigation :** un 4720 suivi d'un 4732 vers Administrateurs peut évoquer une création de compte suivie d'un changement d'accès (ATT&CK T1136, T1098). Corréler sur les identités et vérifier l'autorisation de l'opération avant de conclure.
+
+**Limite :** activité de laboratoire rare, pas de référence comportementale d'entreprise ; dashboards non exportés à ce stade.

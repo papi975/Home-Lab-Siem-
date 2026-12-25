@@ -1,0 +1,13 @@
+<group name="local,syslog,sshd,authentication_failures,custom,">
+
+  <!-- 3 échecs SSH depuis la même IP en 2 minutes -->
+  <rule id="100101" level="10" frequency="3" timeframe="120">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>SSH : 3 échecs d'authentification depuis la même IP en 2 minutes</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+</group>

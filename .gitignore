@@ -1,0 +1,13 @@
+# Éviter la publication involontaire d'identifiants, de secrets ou de données brutes
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.evtx
+*.pcap
+*.pcapng
+*.log
+evidence/raw/
