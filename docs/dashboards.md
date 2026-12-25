@@ -6,6 +6,21 @@
 
 *Capture du 25 décembre 2026 : période du 18 décembre 2026 à 23h30 jusqu'au moment de la capture (heure affichée par le Dashboard). Le compteur affiche trois événements 4625 remontés et la série temporelle regroupe les événements 4720, 4726, 4732 et 4733 par intervalles de trois heures. La capture originale a seulement été recadrée.*
 
+## Reproduire le dashboard
+
+[Exporter / télécharger les objets sauvegardés (NDJSON)](../configs/wazuh/dashboards/basic-soc-overview.ndjson) — export réel du dashboard du laboratoire, le 25 décembre 2026.
+
+L'export contient quatre objets : un dashboard, deux visualisations et l'index pattern `wazuh-alerts-*`. Les références entre objets ont été vérifiées et le fichier ne contient pas les événements Windows eux-mêmes.
+
+1. Dans un environnement Wazuh Dashboard compatible, ouvrir **Dashboard management → Dashboards Management → Saved objects**.
+2. Choisir **Import**, puis sélectionner le fichier NDJSON.
+3. En cas de conflit, vérifier les objets existants avant d'accepter un remplacement ; conserver un index pattern compatible avec les mêmes champs.
+4. Ouvrir `Basic SOC overview` et sélectionner la période correspondant aux événements réellement collectés.
+
+La structure JSON et les références ont été vérifiées ; l'import sur une autre instance n'a pas été testé. Les valeurs des visualisations dépendent des données présentes dans l'index, pas du fichier exporté.
+
+Référence : [OpenSearch — Saved objects](https://docs.opensearch.org/latest/dashboards/management/saved-objects/).
+
 ## 1. Échecs de connexion
 
 **Question SOC :** des échecs de connexion inhabituels se produisent-ils, et sur quels comptes ?
@@ -51,4 +66,4 @@ Le dashboard actuel visualise les quatre ID d'événement, dont 4733 pour les re
 
 **Hypothèse d'investigation :** un 4720 suivi d'un 4732 vers Administrateurs peut évoquer une création de compte suivie d'un changement d'accès (ATT&CK T1136, T1098). Corréler sur les identités et vérifier l'autorisation de l'opération avant de conclure.
 
-**Limite :** activité de laboratoire rare, pas de référence comportementale d'entreprise ; dashboards non exportés à ce stade.
+**Limite :** activité de laboratoire rare, pas de référence comportementale d'entreprise ; dashboard exporté, mais les événements bruts ne sont pas inclus.

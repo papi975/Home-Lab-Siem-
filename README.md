@@ -68,7 +68,8 @@ Les deux règles XML ont été retranscrites à partir des captures originales. 
 À compléter :
 - [x] Publier le [fragment FIM réellement utilisé](configs/wazuh/agent/fim-linux.xml).
 - [x] Publier la [déclaration `firewall-drop` retrouvée](configs/wazuh/manager/firewall-drop-command.xml) et documenter l'écart avec le test historique.
-- [ ] Exporter les dashboards et des événements d'exemple anonymisés.
+- [x] Publier le [dashboard réimportable et ses visualisations](configs/wazuh/dashboards/basic-soc-overview.ndjson).
+- [ ] Exporter des événements d'exemple anonymisés.
 - [ ] Tester le non-déclenchement de la corrélation SSH sous le seuil et avec des IP distinctes.
 - [ ] Vérifier et documenter une exception ciblée pour l’alerte 92213.
 - [ ] Tester une architecture réseau permettant d’identifier la source réelle.
