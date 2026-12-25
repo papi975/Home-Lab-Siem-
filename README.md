@@ -17,7 +17,7 @@ Inspiré du **Wazuh SOC Analyst Challenge** de MyDFIR, le projet a été adapté
 | Intégrité de fichiers Linux | Modification (550) et suppression (553) confirmées en temps réel | [FIM Linux](docs/fim-linux.md) |
 | Activation du compte Invité | Règle 100100, test positif et négatif | [Détection Windows](docs/detection-guest.md) |
 | Échecs SSH répétés | Règle 100101, seuil atteint au troisième échec selon le test | [Détection SSH](docs/detection-ssh.md) |
-| Active Response | Blocage observé après ~2 s ; levée après ~10 min ; limite NAT identifiée | [Analyse de la réponse](docs/active-response.md) |
+| Active Response (test historique) | Blocage observé après ~2 s ; levée après ~10 min ; limite NAT identifiée | [Analyse de la réponse](docs/active-response.md) |
 
 ## Architecture
 
@@ -37,7 +37,7 @@ flowchart LR
         L["Agent Wazuh — Ubuntu"]
     end
     L -->|Événements Linux / SSH / FIM| M
-    M -.->|Active Response : firewall-drop| L
+    M -.->|Active Response testée : firewall-drop| L
 ```
 
 [Architecture, contraintes et collecte](docs/architecture-collecte.md) · [Paramètres WSL2](configs/wsl/.wslconfig)
@@ -67,7 +67,7 @@ Les deux règles XML ont été retranscrites à partir des captures originales. 
 
 À compléter :
 - [x] Publier le [fragment FIM réellement utilisé](configs/wazuh/agent/fim-linux.xml).
-- [ ] Exporter la configuration Active Response utilisée.
+- [x] Publier la [déclaration `firewall-drop` retrouvée](configs/wazuh/manager/firewall-drop-command.xml) et documenter l'écart avec le test historique.
 - [ ] Exporter les dashboards et des événements d'exemple anonymisés.
 - [ ] Tester le non-déclenchement de la corrélation SSH sous le seuil et avec des IP distinctes.
 - [ ] Vérifier et documenter une exception ciblée pour l’alerte 92213.

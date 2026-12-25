@@ -4,7 +4,18 @@
 
 Évaluer le comportement d'une réponse automatisée après la corrélation d'échecs SSH dans le laboratoire.
 
-## Chaîne observée
+## Configuration retrouvée — 25 décembre 2026
+
+La commande `firewall-drop` est déclarée dans le fichier `/var/ossec/etc/ossec.conf` du Wazuh Manager, dans le conteneur Docker `single-node-wazuh.manager-1`. Voir le [fragment XML réellement relevé](../configs/wazuh/manager/firewall-drop-command.xml).
+
+- `name` et `executable` identifient la commande.
+- `timeout_allowed` autorise l'utilisation d'une expiration. Ce paramètre ne définit pas lui-même la durée.
+
+Lors de la vérification, seul un exemple commenté de bloc `<active-response>` a été trouvé dans le fichier inspecté. La configuration d'activation utilisée le 21 décembre (association avec la règle 100101, emplacement et valeur exacte du timeout) n'a donc pas été retrouvée. Les dix minutes correspondent à un délai observé entre événements, pas à une valeur de configuration relue.
+
+**Décision :** conserver les observations historiques sans réactiver automatiquement le blocage dans cette architecture NAT. La déclaration d'une commande n'est pas une preuve qu'une réponse est actuellement active.
+
+## Chaîne observée le 21 décembre 2026
 
 1. Échecs SSH (règle native).
 2. Corrélation par [la règle 100101](detection-ssh.md).
@@ -49,4 +60,4 @@ Le mécanisme de réponse a produit les alertes de blocage et de levée du bloca
 | Source masquée par NAT/proxy | Mesurer la visibilité réelle de l'IP avant d'automatiser le blocage |
 | Attribution incertaine | Préférer une alerte avec validation humaine à une réponse automatique à faible confiance |
 
-Une VM en réseau ponté ou un mode réseau WSL adapté pourrait améliorer la visibilité, mais le résultat reste à vérifier. La configuration exacte d'Active Response et des alertes anonymisées restent à exporter.
+Une VM en réseau ponté ou un mode réseau WSL adapté pourrait améliorer la visibilité, mais le résultat reste à vérifier. Le bloc d'activation historique reste indisponible ; une nouvelle configuration devrait être validée dans un laboratoire contrôlé avant activation.

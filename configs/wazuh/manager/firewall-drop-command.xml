@@ -1,0 +1,7 @@
+<!-- Déclaration relevée sur le Wazuh Manager le 25 décembre 2026.
+     Cet extrait ne constitue pas une configuration d'activation. -->
+<command>
+  <name>firewall-drop</name>
+  <executable>firewall-drop</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
