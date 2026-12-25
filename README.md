@@ -1,45 +1,81 @@
-# 🛡️ Home-Lab SIEM : Wazuh & Sysmon
+# SOC Home Lab — Wazuh & Sysmon
 
-Mini-SOC local pour collecter la télémétrie d’un poste Windows 11 et d’un agent Linux, créer des détections et les tester. Projet inspiré de la série MyDFIR (Wazuh SOC Analyst Challenge), adaptée à Windows 11.
+**Projet personnel de cybersécurité défensive · Windows 11 / Linux · Wazuh 4.9.2**
 
-## ✅ Réalisations
-| Sujet | Résultat | Détail |
+Déploiement d’un mini-SOC sur deux machines personnelles pour collecter des événements de sécurité, concevoir et valider des détections, analyser les alertes et expérimenter une réponse automatisée. Le laboratoire est un environnement d’apprentissage contrôlé, pas une infrastructure de production.
+
+Inspiré du **Wazuh SOC Analyst Challenge** de MyDFIR, le projet a été adapté à mon matériel et à Windows 11. J’ai notamment configuré la collecte Sysmon, développé deux règles personnalisées, testé leur comportement et analysé les limites dues au réseau WSL2.
+
+## Résultats documentés
+
+| Cas d’usage | Résultat observé | Documentation |
 |---|---|---|
-| Collecte Windows | Agent Wazuh + Sysmon (profil SwiftOnSecurity) | ci-dessous |
-| Dashboards | Échecs de connexion, changements de comptes | [dashboards.md](dashboards.md) |
-| FIM Linux | Ajout, modification et suppression détectés | ci-dessous |
-| Règle 100100 | Activation du compte Invité (4722, RID 501), T1078.001 | [detection-guest.md](detection-guest.md) |
-| Règle 100101 | 3 échecs SSH, même IP, 120 s, T1110.001 | [detection-guest.md](detection-guest.md) |
-| Active Response | Blocage `firewall-drop` d’environ 10 min | [Active-Response.md](Active-Response.md) |
+| Collecte Windows | Agent Windows 11 enrôlé ; événements Sysmon collectés | [Architecture et collecte](docs/architecture-collecte.md) |
+| Triage Sysmon | Alerte native 92213 (niveau 15) expliquée par l’extraction de Sysmon | [Analyse de l’alerte](docs/architecture-collecte.md#triage-de-lalerte-92213) |
+| Authentification Windows | Échecs 4625 visualisés dans Wazuh | [Dashboards](docs/dashboards.md) |
+| Gestion des comptes Windows | Création, modification de groupe et suppression observées | [Dashboards](docs/dashboards.md) |
+| Intégrité de fichiers Linux | Création, modification et suppression détectées en temps réel | [FIM Linux](docs/fim-linux.md) |
+| Activation du compte Invité | Règle 100100, test positif et négatif | [Détection Windows](docs/detection-guest.md) |
+| Échecs SSH répétés | Règle 100101, seuil atteint au troisième échec selon le test | [Détection SSH](docs/detection-ssh.md) |
+| Active Response | Blocage observé après ~2 s ; levée après ~10 min ; limite NAT identifiée | [Analyse de la réponse](docs/active-response.md) |
 
-## 🏗️ Architecture
-```text
-PC principal (Windows 11, 16 Go)          ThinkPad (Windows + WSL2)
-├─ Agent Wazuh + Sysmon ──┐               └─ Ubuntu : agent Wazuh
-│                         ▼                              │
-└─ Docker Desktop / WSL2 : Manager ◄─────────────────────┘
-                           └─► Indexer ─► Dashboard
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph PC["PC principal — Windows 11 (16 Go)"]
+        W["Agent Wazuh + Sysmon"]
+        subgraph Docker["Docker Desktop / WSL2 (single-node)"]
+            M["Wazuh Manager"]
+            I["Wazuh Indexer"]
+            D["Wazuh Dashboard"]
+            M --> I --> D
+        end
+        W -->|Événements Windows| M
+    end
+    subgraph TP["ThinkPad — Windows + WSL2"]
+        L["Agent Wazuh — Ubuntu"]
+    end
+    L -->|Événements Linux / SSH / FIM| M
+    M -.->|Active Response : firewall-drop| L
 ```
 
-## ⚙️ Stack et dimensionnement
-- Wazuh 4.9.2 en single-node (Docker Compose).
-- WSL2 limité à 6 Go de RAM et 4 processeurs ([.wslconfig](Configs/.wslconfig)).
-- `vm.max_map_count=262144` pour l’indexer.
-- Collecte du canal `Microsoft-Windows-Sysmon/Operational` ([snippet](ossec-sysmon-snippet.xml)).
+[Architecture, contraintes et collecte](docs/architecture-collecte.md) · [Paramètres WSL2](configs/wsl/.wslconfig)
 
-## 🔍 Premiers résultats
-Agent `PC-Windows11` enrôlé et actif :
+## Détections personnalisées
 
-<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/f4fc1739-0b27-443f-a292-181c13ce58e6" />
+| ID | Signal | Niveau | ATT&CK (contexte) | Configuration |
+|---|---|---:|---|---|
+| 100100 | Événement 4722 et SID cible se terminant par `-501` | 12 | T1078.001 | [XML](configs/wazuh/rules/100100-guest-enabled.xml) |
+| 100101 | Échecs SSH corrélés par IP source, fenêtre de 120 s | 10 | T1110.001 | [XML](configs/wazuh/rules/100101-ssh-auth-failures.xml) |
 
-**Premier triage :** l’extraction de l’archive Sysmon a déclenché la règle `92213` (niveau 15, exécutable déposé dans un dossier souvent utilisé par des malwares). J’ai conclu à un faux positif, lié à ma propre action d’administration. Une exception ciblée reste à mettre en place.
+Le déclenchement d'une règle ne suffit pas à démontrer une compromission. Le contexte, les tests négatifs et les possibilités de faux positifs font partie de l'analyse.
 
-<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/c834a2c4-e86a-460d-b87f-0f9cbac51754" />
+## Démarche SOC
 
-## 📁 File Integrity Monitoring (Linux)
-Le répertoire `/opt/company-data` est surveillé par `syscheck` en mode temps réel. La création, la modification puis la suppression de `test.txt` ont produit trois événements distincts dans Wazuh.
+1. Collecter et vérifier la présence de télémétrie pertinente.
+2. Formuler une hypothèse et identifier les champs utiles.
+3. Développer une règle ou une visualisation.
+4. Générer une activité de test autorisée puis vérifier le résultat.
+5. Interpréter le signal et documenter les limites ou les actions recommandées.
 
-## 🚧 À faire
-- Publier les règles personnalisées et les configurations FIM et Active Response.
-- Créer le dashboard des échecs SSH Linux.
-- Appliquer le tuning de l’alerte `92213`.
+Le cas Active Response met en évidence une limite importante : derrière le NAT de WSL2, une réponse automatique peut bloquer la passerelle virtuelle plutôt que la véritable source. Voir [le retour d’expérience](docs/active-response.md).
+
+## Reproductibilité et état du projet
+
+Les deux règles XML ont été retranscrites à partir des captures originales. Le [snippet Sysmon](configs/wazuh/agent/sysmon-eventchannel.xml) et le [dimensionnement WSL](configs/wsl/.wslconfig) sont les configurations initialement publiées. Les résultats décrivent les tests réalisés dans le laboratoire ; ils ne constituent pas une nouvelle campagne de tests.
+
+À compléter :
+- [ ] Exporter les configurations FIM et Active Response utilisées.
+- [ ] Exporter les dashboards et des événements d'exemple anonymisés.
+- [ ] Tester le non-déclenchement de la corrélation SSH sous le seuil et avec des IP distinctes.
+- [ ] Vérifier et documenter une exception ciblée pour l’alerte 92213.
+- [ ] Tester une architecture réseau permettant d’identifier la source réelle.
+
+## Références
+
+- [Documentation Wazuh](https://documentation.wazuh.com/)
+- [Sysmon — Microsoft Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
+- [Configuration Sysmon SwiftOnSecurity](https://github.com/SwiftOnSecurity/sysmon-config)
+- [MITRE ATT&CK — Default Accounts](https://attack.mitre.org/techniques/T1078/001/)
+- [MITRE ATT&CK — Password Guessing](https://attack.mitre.org/techniques/T1110/001/)
